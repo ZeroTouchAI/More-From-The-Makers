@@ -1,46 +1,52 @@
 <!-- More from the makers, for sites without React (WordPress, plain HTML).
+     One line: Powered by ZeroTouchAI.com, the version, and "More from the makers ▴".
+     Clicking the arrow pops the project list up. This is the only design: never print the list open on the page.
      1. Paste this where the bottom of the page should be.
-     2. Set SOURCE to the project's id in projects.json, and VERSION to its version ('' hides it).
-     3. MODE: 'list' shows every project (pages that scroll), 'button' opens the list from a link (fixed bars). -->
+     2. Set SOURCE to the project's id in projects.json, and VERSION to its version ('' hides it). -->
 <div id="zt-makers"></div>
 <style>
-  #zt-makers{text-align:center;color:#6b6489;font-size:12px;font-family:inherit}
-  #zt-makers a{color:#7c72aa;text-decoration:none}
+  #zt-makers{text-align:center;color:#6b6489;font-size:12px}
+  #zt-makers a{color:#7c72aa;font-weight:600;text-decoration:none}
   #zt-makers .v{margin-left:8px;padding:1px 7px;border-radius:999px;background:rgba(255,255,255,.08);font-size:11px}
-  #zt-makers .t{margin:16px 0 10px;font-weight:600;color:#9d97be}
-  #zt-makers .g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 22px;max-width:960px;margin:0 auto;text-align:left}
-  #zt-makers .g a{color:inherit;line-height:1.4;display:block}
-  #zt-makers .g b{display:block;color:#9d97be;text-decoration:underline;text-underline-offset:2px}
-  #zt-makers .g span{display:block;font-size:11px;opacity:.85}
-  #zt-makers button{background:none;border:0;padding:0;margin-left:16px;cursor:pointer;color:#7c72aa;font:600 12px inherit;font-family:inherit}
-  #zt-makers .p{position:fixed;left:16px;right:16px;bottom:58px;z-index:100;max-width:980px;margin:0 auto;padding:16px 18px;border-radius:14px;background:rgba(8,9,22,.97);border:1px solid rgba(255,255,255,.1);box-shadow:0 20px 60px rgba(0,0,0,.5);color:#a7a1c8;max-height:70vh;overflow:auto}
-  #zt-makers [hidden]{display:none}
-  @media(max-width:700px){#zt-makers .g{grid-template-columns:1fr}}
+  #zt-makers button{background:none;border:0;padding:0;margin-left:16px;cursor:pointer;color:#7c72aa;font-size:12px;font-weight:600;font-family:inherit}
+  #zt-makers-list{position:fixed;left:16px;right:16px;z-index:1000;box-sizing:border-box;max-width:980px;overflow-y:auto;margin:0 auto;padding:16px 18px;border-radius:14px;background:rgba(8,9,22,.97);border:1px solid rgba(255,255,255,.1);box-shadow:0 20px 60px rgba(0,0,0,.5);color:#a7a1c8;font-size:12px;text-align:left}
+  #zt-makers-list[hidden]{display:none}
+  #zt-makers-list .t{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;color:#fff;font-weight:700}
+  #zt-makers-list button{background:none;border:0;padding:0;cursor:pointer;color:#fff;font-size:16px}
+  #zt-makers-list .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px 22px}
+  #zt-makers-list .g a{color:inherit;line-height:1.4;display:block;text-decoration:none}
+  #zt-makers-list .g b{display:block;color:#9d97be;text-decoration:underline;text-underline-offset:2px}
+  #zt-makers-list .g span{display:block;font-size:11px;opacity:.85}
 </style>
 <script>
 (function () {
-  var SOURCE = 'your-project-id', VERSION = '1.0.0', MODE = 'list';
+  var SOURCE = 'your-project-id', VERSION = '1.0.0';
   var root = document.getElementById('zt-makers');
-  function el(tag, cls, text, parent) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; (parent || root).appendChild(e); return e; }
+  function el(tag, cls, text, parent) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; parent.appendChild(e); return e; }
   function link(a, url) { a.href = url; a.target = '_blank'; a.rel = 'noreferrer'; return a; }
-  var by = el('span', '', 'Powered by ');
-  link(el('a', '', 'ZeroTouchAI.com', by), 'https://www.zerotouchai.com').style.fontWeight = 600;
+  var by = el('span', '', 'Powered by ', root);
+  link(el('a', '', 'ZeroTouchAI.com', by), 'https://www.zerotouchai.com');
   if (VERSION) el('span', 'v', 'v' + VERSION, by);
   fetch('https://raw.githubusercontent.com/ZeroTouchAI/More-from-the-makers/main/projects.json')
     .then(function (r) { return r.ok ? r.json() : []; }).then(function (all) {
       var list = all.filter(function (p) { return p.id !== SOURCE && p.name && /^https:\/\//.test(p.url); });
       if (!list.length) return;
-      var box = root, btn;
-      if (MODE === 'button') {
-        btn = el('button', '', 'More from the makers ▴'); btn.type = 'button'; btn.setAttribute('aria-expanded', 'false');
-        box = el('div', 'p'); box.hidden = true;
-        btn.onclick = function () { box.hidden = !box.hidden; btn.textContent = 'More from the makers ' + (box.hidden ? '▴' : '▾'); btn.setAttribute('aria-expanded', String(!box.hidden)); };
+      var btn = el('button', '', 'More from the makers ▴', root), box = el('div', '', '', document.body);
+      btn.type = 'button'; btn.setAttribute('aria-expanded', 'false');
+      box.id = 'zt-makers-list'; box.hidden = true; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'More from the makers');
+      function show(open) {
+        if (open) { // above the arrow, or under it when the footer sits near the top of the screen
+          var r = btn.getBoundingClientRect(), below = innerHeight - r.bottom, up = r.top >= below;
+          box.style.bottom = up ? below + r.height + 12 + 'px' : 'auto';
+          box.style.top = up ? 'auto' : r.bottom + 12 + 'px';
+          box.style.maxHeight = (up ? r.top : below) - 24 + 'px';
+        }
+        box.hidden = !open; btn.textContent = 'More from the makers ' + (open ? '▾' : '▴'); btn.setAttribute('aria-expanded', String(open));
       }
-      var title = el('div', 't', 'More from the makers', box); 
-      if (btn) {
-        title.style.cssText = 'display:flex;justify-content:space-between;margin-top:0;color:#fff';
-        var x = el('button', '', '✕', title); x.type = 'button'; x.setAttribute('aria-label', 'Close'); x.style.color = '#fff'; x.onclick = btn.onclick;
-      }
+      btn.onclick = function () { show(box.hidden); };
+      addEventListener('keydown', function (e) { if (e.key === 'Escape') show(false); });
+      var title = el('div', 't', 'More from the makers', box), x = el('button', '', '✕', title);
+      x.type = 'button'; x.setAttribute('aria-label', 'Close'); x.onclick = function () { show(false); };
       var grid = el('div', 'g', '', box);
       list.forEach(function (p) {
         var a = link(el('a', '', '', grid), p.url + '?utm_source=' + SOURCE + '&utm_medium=referral');

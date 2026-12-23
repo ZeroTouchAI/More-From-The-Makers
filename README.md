@@ -2,7 +2,16 @@
 
 One shared list of our projects, and the one footer style that shows it. **Every project uses this style.**
 
-It shows "Powered by ZeroTouchAI.com" with the version, then "More from the makers" with a short line about each of our other projects.
+## The design: click the arrow, the list pops up
+
+![The footer with its pop-up open](footer-open.jpg)
+
+1. The bottom of the page has **one line**: "Powered by ZeroTouchAI.com", the version, and **"More from the makers ▴"**.
+2. The list is **hidden** until someone clicks the arrow.
+3. Clicking it **pops the list up over the page**. The arrow turns to ▾.
+4. The ✕, the arrow or the Esc key closes it.
+
+**This is the only design, on every page of every project.** Never print the list open at the bottom of the page. If a project shows the list open, it has the old, wrong version (`MakersFooterBlock`, or `MODE = 'list'`): replace it with the current file from here.
 
 | File | What it is |
 |---|---|
@@ -15,7 +24,7 @@ It shows "Powered by ZeroTouchAI.com" with the version, then "More from the make
 Whoever works on one of our projects, person or AI, does this each time:
 
 1. Open `projects.json` here and check for new or changed projects.
-2. If the project doesn't have this footer yet, add it.
+2. If the project doesn't have this footer yet, or shows the list open instead of behind the arrow, put in the current version.
 3. If it has the footer, copy the newest `projects.json` over its own copy (its backup), and the newest style file if that changed. Keep the project's own `SOURCE` and version lines.
 4. If the work created a new public project, add it here once the owner says it can be listed.
 
@@ -38,12 +47,11 @@ Add one line to `projects.json`:
 
 1. Copy `MoreFromMakers.js` and `projects.json` into the same components folder.
 2. Set `SOURCE` to the project's id and `APP_VERSION` to its real version.
-3. Use the right one for the page:
-   - Pages that scroll: `<MakersFooterBlock isMobile={isMobile} />` shows the full list.
-   - Fixed bars, such as a dashboard: `<PoweredBy />` and `<MakersPopupLink isMobile={isMobile} />`, which opens the list above the bar.
+3. Put `<MakersFooter />` at the bottom of every page. It is the whole line, arrow and pop-up included. `color`, `link` and `size` can be set to suit the page.
+4. Click the arrow on a computer and on a phone width, and check that the list pops up.
 
 ## Add the footer to WordPress or plain HTML
 
-Paste `more-from-makers.html` at the bottom of the page and set `SOURCE`, `VERSION` and `MODE`.
+Paste `more-from-makers.html` at the bottom of the page and set `SOURCE` and `VERSION`. Then click the arrow and check that the list pops up.
 
 If a site has a Content-Security-Policy, allow `https://raw.githubusercontent.com` in `connect-src`.

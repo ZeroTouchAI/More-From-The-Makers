@@ -1,6 +1,8 @@
 'use client';
 import { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import fallback from './projects.json';
+
 const APP_VERSION = '1.0.0'; // use your project's real version, e.g. from package.json
 
 // Shared style: https://github.com/ZeroTouchAI/More-from-the-makers (change it there first, then copy it here).
@@ -24,61 +26,53 @@ function useProjects() {
 
 const linkStyle = { textDecoration: 'none', color: 'inherit', lineHeight: 1.4, display: 'block' };
 
-function Grid({ columns = 3 }) {
+/**
+ * The whole footer, on one line: Powered by ZeroTouchAI.com, the version, and "More from the makers ▴".
+ * The project list is hidden until someone clicks the arrow, then it pops up over the page.
+ * This is the only design. Never print the list open on the page.
+ */
+export function MakersFooter({ color = '#6b6489', link = '#7c72aa', size = 12 }) {
   const projects = useProjects();
+  const [place, setPlace] = useState(null); // where the pop-up goes; null = closed
+  useEffect(() => {
+    if (!place) return;
+    const onKey = e => { if (e.key === 'Escape') setPlace(null); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [place]);
+  const toggle = e => {
+    if (place) { setPlace(null); return; }
+    const r = e.currentTarget.getBoundingClientRect(), below = window.innerHeight - r.bottom;
+    // Above the arrow, or under it when the footer sits near the top of the screen.
+    setPlace(r.top >= below ? { bottom: below + r.height + 12, maxHeight: r.top - 24 } : { top: r.bottom + 12, maxHeight: below - 24 });
+  };
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`, gap: '10px 22px', maxWidth: 960, margin: '0 auto', textAlign: 'left' }}>
-      {projects.map(({ id, name, url, about }) => (
-        <a key={id} href={`${url}?utm_source=${SOURCE}&utm_medium=referral`} target="_blank" rel="noreferrer" style={linkStyle}>
-          <b style={{ display: 'block', color: '#9d97be', textDecoration: 'underline', textUnderlineOffset: 2 }}>{name}</b>
-          <span style={{ display: 'block', fontSize: 11, opacity: 0.85 }}>{about}</span>
-        </a>
-      ))}
-    </div>
-  );
-}
-
-/** "Powered by ZeroTouchAI.com vX" with the version badge. */
-export function PoweredBy({ color = '#6b6489', link = '#7c72aa', size = 12 }) {
-  return (
-    <span style={{ fontSize: size, color }}>
-      Powered by{' '}
-      <a href="https://www.zerotouchai.com" target="_blank" rel="noreferrer" style={{ color: link, fontWeight: 600, textDecoration: 'none' }}>ZeroTouchAI.com</a>
-      <span style={{ marginLeft: 8, padding: '1px 7px', borderRadius: 999, background: 'rgba(255,255,255,0.08)', fontSize: size - 1 }}>v{APP_VERSION}</span>
-    </span>
-  );
-}
-
-/** Pages that scroll: Powered by, a gap, then the full project list. */
-export function MakersFooterBlock({ isMobile }) {
-  return (
-    <div style={{ textAlign: 'center', color: '#6b6489', fontSize: 12 }}>
-      <PoweredBy />
-      <div style={{ margin: '16px 0 10px', fontWeight: 600, color: '#9d97be' }}>More from the makers</div>
-      <Grid columns={isMobile ? 1 : 3} />
-    </div>
-  );
-}
-
-/** Fixed footer bars: a "More from the makers" link that opens the list above the bar. */
-export function MakersPopupLink({ color = '#7c72aa', size = 12, isMobile }) {
-  const [open, setOpen] = useState(false);
-  return (
-    <span style={{ position: 'relative' }}>
-      <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open}
-        style={{ background: 'none', border: 0, padding: 0, cursor: 'pointer', color, fontSize: size, fontWeight: 600, fontFamily: 'inherit' }}>
-        More from the makers {open ? '▾' : '▴'}
+    <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '4px 16px', flexWrap: 'wrap', fontSize: size, color }}>
+      <span>
+        Powered by{' '}
+        <a href="https://www.zerotouchai.com" target="_blank" rel="noreferrer" style={{ color: link, fontWeight: 600, textDecoration: 'none' }}>ZeroTouchAI.com</a>
+        <span style={{ marginLeft: 8, padding: '1px 7px', borderRadius: 999, background: 'rgba(255,255,255,0.08)', fontSize: size - 1 }}>v{APP_VERSION}</span>
+      </span>
+      <button type="button" onClick={toggle} aria-expanded={!!place}
+        style={{ background: 'none', border: 0, padding: 0, cursor: 'pointer', color: link, fontSize: size, fontWeight: 600, fontFamily: 'inherit' }}>
+        More from the makers {place ? '▾' : '▴'}
       </button>
-      {open && (
+      {place && createPortal(
         <div role="dialog" aria-label="More from the makers"
-          style={{ position: 'fixed', left: 16, right: 16, bottom: 58, zIndex: 100, maxWidth: 980, maxHeight: '70vh', overflowY: 'auto', margin: '0 auto', padding: '16px 18px', borderRadius: 14, background: 'rgba(8,9,22,0.97)', border: '1px solid rgba(255,255,255,0.1)', boxShadow: '0 20px 60px rgba(0,0,0,0.5)', color: '#a7a1c8', fontSize: 12 }}>
+          style={{ position: 'fixed', left: 16, right: 16, ...place, zIndex: 1000, boxSizing: 'border-box', maxWidth: 980, overflowY: 'auto', margin: '0 auto', padding: '16px 18px', borderRadius: 14, background: 'rgba(8,9,22,0.97)', border: '1px solid rgba(255,255,255,0.1)', boxShadow: '0 20px 60px rgba(0,0,0,0.5)', color: '#a7a1c8', fontSize: 12, textAlign: 'left' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
             <b style={{ color: '#fff' }}>More from the makers</b>
-            <button type="button" onClick={() => setOpen(false)} aria-label="Close" style={{ background: 'none', border: 0, color: '#fff', cursor: 'pointer', fontSize: 16 }}>✕</button>
+            <button type="button" onClick={() => setPlace(null)} aria-label="Close" style={{ background: 'none', border: 0, color: '#fff', cursor: 'pointer', fontSize: 16 }}>✕</button>
           </div>
-          <Grid columns={isMobile ? 1 : 3} />
-        </div>
-      )}
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 240px), 1fr))', gap: '10px 22px' }}>
+            {projects.map(({ id, name, url, about }) => (
+              <a key={id} href={`${url}?utm_source=${SOURCE}&utm_medium=referral`} target="_blank" rel="noreferrer" style={linkStyle}>
+                <b style={{ display: 'block', color: '#9d97be', textDecoration: 'underline', textUnderlineOffset: 2 }}>{name}</b>
+                <span style={{ display: 'block', fontSize: 11, opacity: 0.85 }}>{about}</span>
+              </a>
+            ))}
+          </div>
+        </div>, document.body)}
     </span>
   );
 }
