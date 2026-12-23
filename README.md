@@ -10,6 +10,21 @@ One shared list of our projects, and the one footer style that shows it. **Every
 2. The list is **hidden** until someone clicks the arrow.
 3. Clicking it **pops the list up over the page**. The arrow turns to ▾.
 4. The ✕, the arrow or the Esc key closes it.
+5. The line sits in the **middle of the page**, on every site.
+
+### Keeping it in the middle
+
+- If the footer has other things in it (a logo, Privacy and Terms links), the line still goes in the middle and the others go to the sides. Don't use `justify-content: space-between`: it pushes the line to one side.
+- Use three columns, so the line is in the true middle whatever is beside it:
+
+```css
+.footer { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px 16px; }
+.footer > :last-child { justify-self: end; }  /* only if something sits on the right */
+@media (max-width: 760px) { .footer { grid-template-columns: 1fr; justify-items: center; } .footer > :last-child { justify-self: center; } }
+```
+
+- On phones everything stacks, and each part is centred.
+- Only when the middle is taken (for example a dashboard with a side menu) centre it in the main column instead.
 
 **This is the only design, on every page of every project.** Never print the list open at the bottom of the page. If a project shows the list open, it has the old, wrong version (`MakersFooterBlock`, or `MODE = 'list'`): replace it with the current file from here.
 
@@ -50,7 +65,7 @@ Add one line to `projects.json`:
 
 - `id`: lowercase, no spaces, never changed later. A project is left out of its own list by this id, and it is the `utm_source` on its links.
 - `url`: the public `https://` address, with no `?` in it.
-- `about`: one sentence, about 15 words or fewer, in plain language.
+- `about`: one or two short sentences, 30 words or fewer, in plain language.
 - This repo is public. List only projects the owner has said can be shown.
 
 ## Add the footer to a React / Next.js project
@@ -58,11 +73,12 @@ Add one line to `projects.json`:
 1. Copy `MoreFromMakers.js` and `projects.json` into the same components folder.
 2. Set `SOURCE` to the project's id and `APP_VERSION` to its real version.
 3. Put `<MakersFooter />` at the bottom of every page. It is the whole line, arrow and pop-up included. `color`, `link` and `size` can be set to suit the page.
-4. Click the arrow on a computer and on a phone width, and check that the list pops up.
+4. Put it in the middle of the page (see "Keeping it in the middle").
+5. Click the arrow on a computer and on a phone width, and check that the list pops up.
 
 ## Add the footer to WordPress or plain HTML
 
-Paste `more-from-makers.html` at the bottom of the page and set `SOURCE` and `VERSION`. Then click the arrow and check that the list pops up.
+Paste `more-from-makers.html` at the bottom of the page and set `SOURCE` and `VERSION`. Check that it sits in the middle of the page, then click the arrow and check that the list pops up.
 
 ## Sites with a Content-Security-Policy
 
