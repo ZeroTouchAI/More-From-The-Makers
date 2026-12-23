@@ -64,4 +64,7 @@ Add one line to `projects.json`:
 
 Paste `more-from-makers.html` at the bottom of the page and set `SOURCE` and `VERSION`. Then click the arrow and check that the list pops up.
 
-If a site has a Content-Security-Policy, allow `https://raw.githubusercontent.com` in `connect-src`.
+## Sites with a Content-Security-Policy
+
+- Add `https://raw.githubusercontent.com/ZeroTouchAI/More-from-the-makers/` to `connect-src`, or the list can't load.
+- If the policy blocks inline code, put the contents of `<style>` in `makers.css` and `<script>` in `makers.js`, and load those two files instead.

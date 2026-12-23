@@ -1,14 +1,15 @@
 <!-- More from the makers, for sites without React (WordPress, plain HTML).
      One line: Powered by ZeroTouchAI.com, the version, and "More from the makers ▴".
      Clicking the arrow pops the project list up. This is the only design: never print the list open on the page.
-     1. Paste this where the bottom of the page should be.
+     1. Paste this where the bottom of the page should be. (More than one footer on a page: repeat only the div, above the script.)
      2. Set SOURCE to the project's id in projects.json, and VERSION to its version ('' hides it). -->
-<div id="zt-makers"></div>
+<div class="zt-makers"></div>
 <style>
-  #zt-makers{text-align:center;color:#6b6489;font-size:12px}
-  #zt-makers a{color:#7c72aa;font-weight:600;text-decoration:none}
-  #zt-makers .v{margin-left:8px;padding:1px 7px;border-radius:999px;background:rgba(255,255,255,.08);font-size:11px}
-  #zt-makers button{background:none;border:0;padding:0;margin-left:16px;cursor:pointer;color:#7c72aa;font-size:12px;font-weight:600;font-family:inherit}
+  .zt-makers{text-align:center;color:#6b6489;font-size:12px}
+  .zt-makers a{color:#7c72aa;font-weight:600;text-decoration:none}
+  .zt-makers .v{margin-left:8px;padding:1px 7px;border-radius:999px;background:rgba(128,128,160,.16);font-size:11px}
+  .zt-makers button{display:none;background:none;border:0;padding:0;margin-left:16px;cursor:pointer;color:#7c72aa;font-size:12px;font-weight:600;font-family:inherit}
+  .zt-makers-on .zt-makers button{display:inline}
   #zt-makers-list{position:fixed;left:16px;right:16px;z-index:1000;box-sizing:border-box;max-width:980px;overflow-y:auto;margin:0 auto;padding:16px 18px;border-radius:14px;background:rgba(8,9,22,.97);border:1px solid rgba(255,255,255,.1);box-shadow:0 20px 60px rgba(0,0,0,.5);color:#a7a1c8;font-size:12px;text-align:left}
   #zt-makers-list[hidden]{display:none}
   #zt-makers-list .t{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;color:#fff;font-weight:700}
@@ -21,20 +22,23 @@
 <script>
 (function () {
   var SOURCE = 'your-project-id', VERSION = '1.0.0';
-  var root = document.getElementById('zt-makers');
   function el(tag, cls, text, parent) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; parent.appendChild(e); return e; }
   function link(a, url) { a.href = url; a.target = '_blank'; a.rel = 'noreferrer'; return a; }
-  var by = el('span', '', 'Powered by ', root);
-  link(el('a', '', 'ZeroTouchAI.com', by), 'https://www.zerotouchai.com');
-  if (VERSION) el('span', 'v', 'v' + VERSION, by);
+  document.querySelectorAll('.zt-makers').forEach(function (root) {
+    var by = el('span', '', 'Powered by ', root);
+    link(el('a', '', 'ZeroTouchAI.com', by), 'https://www.zerotouchai.com');
+    if (VERSION) el('span', 'v', 'v' + VERSION, by);
+    var b = el('button', '', 'More from the makers ▴', root); // stays hidden until the list has loaded
+    b.type = 'button'; b.setAttribute('aria-expanded', 'false');
+  });
   fetch('https://raw.githubusercontent.com/ZeroTouchAI/More-from-the-makers/main/projects.json')
     .then(function (r) { return r.ok ? r.json() : []; }).then(function (all) {
       var list = all.filter(function (p) { return p.id !== SOURCE && p.name && /^https:\/\//.test(p.url); });
       if (!list.length) return;
-      var btn = el('button', '', 'More from the makers ▴', root), box = el('div', '', '', document.body);
-      btn.type = 'button'; btn.setAttribute('aria-expanded', 'false');
+      var box = el('div', '', '', document.body), btn = null;
       box.id = 'zt-makers-list'; box.hidden = true; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'More from the makers');
       function show(open) {
+        if (!btn) return;
         if (open) { // above the arrow, or under it when the footer sits near the top of the screen
           var r = btn.getBoundingClientRect(), below = innerHeight - r.bottom, up = r.top >= below;
           box.style.bottom = up ? below + r.height + 12 + 'px' : 'auto';
@@ -43,8 +47,12 @@
         }
         box.hidden = !open; btn.textContent = 'More from the makers ' + (open ? '▾' : '▴'); btn.setAttribute('aria-expanded', String(open));
       }
-      btn.onclick = function () { show(box.hidden); };
-      addEventListener('keydown', function (e) { if (e.key === 'Escape') show(false); });
+      // Listens on the page, so a footer that is copied or moved later still works.
+      document.addEventListener('click', function (e) {
+        var b = e.target.closest && e.target.closest('.zt-makers button');
+        if (b) { btn = b; show(box.hidden); }
+      });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') show(false); });
       var title = el('div', 't', 'More from the makers', box), x = el('button', '', '✕', title);
       x.type = 'button'; x.setAttribute('aria-label', 'Close'); x.onclick = function () { show(false); };
       var grid = el('div', 'g', '', box);
@@ -52,6 +60,7 @@
         var a = link(el('a', '', '', grid), p.url + '?utm_source=' + SOURCE + '&utm_medium=referral');
         el('b', '', p.name, a); el('span', '', p.about, a);
       });
+      document.documentElement.classList.add('zt-makers-on');
     }).catch(function () {});
 })();
 </script>
