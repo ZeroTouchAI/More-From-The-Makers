@@ -19,6 +19,16 @@ One shared list of our projects, and the one footer style that shows it. **Every
 | [`MoreFromMakers.js`](MoreFromMakers.js) | The style for React / Next.js projects |
 | [`more-from-makers.html`](more-from-makers.html) | The same style for WordPress and plain HTML |
 
+## It updates itself: add a project here once, every site shows it
+
+Every site **must read the list live from this repo**. Add a project to `projects.json` here and it appears on every site that has this footer, usually within about 5 minutes. Nobody edits, redeploys or pulls anything on those sites.
+
+- The files here already do this. They read `https://raw.githubusercontent.com/ZeroTouchAI/More-from-the-makers/main/projects.json` each time someone visits.
+- **Never type the projects into a site by hand**, and never remove the live read. A site with its own typed-in list won't update, so replace it with the file from here.
+- The `projects.json` copied into a React project is only a backup for when GitHub can't be reached.
+- **To check a site:** open it, look at the browser's network requests, and confirm it loads the address above.
+- Only the *list* updates itself. A change to the *design* (`MoreFromMakers.js` or `more-from-makers.html`) has to be copied into each project.
+
 ## The rule for every work session
 
 Whoever works on one of our projects, person or AI, does this each time:
