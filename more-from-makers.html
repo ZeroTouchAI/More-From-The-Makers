@@ -36,7 +36,11 @@
         box = el('div', 'p'); box.hidden = true;
         btn.onclick = function () { box.hidden = !box.hidden; btn.textContent = 'More from the makers ' + (box.hidden ? '▴' : '▾'); btn.setAttribute('aria-expanded', String(!box.hidden)); };
       }
-      var title = el('div', 't', 'More from the makers', box); if (btn) title.style.marginTop = 0;
+      var title = el('div', 't', 'More from the makers', box); 
+      if (btn) {
+        title.style.cssText = 'display:flex;justify-content:space-between;margin-top:0;color:#fff';
+        var x = el('button', '', '✕', title); x.type = 'button'; x.setAttribute('aria-label', 'Close'); x.style.color = '#fff'; x.onclick = btn.onclick;
+      }
       var grid = el('div', 'g', '', box);
       list.forEach(function (p) {
         var a = link(el('a', '', '', grid), p.url + '?utm_source=' + SOURCE + '&utm_medium=referral');
